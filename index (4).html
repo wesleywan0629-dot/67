@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d1b">
+  <title>王偉頡的遊戲基地</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090d1b;
+      --bg-glow: #151b36;
+      --panel: rgba(20, 27, 52, .82);
+      --panel-border: rgba(133, 153, 255, .22);
+      --text: #f4f6ff;
+      --muted: #aab3d0;
+      --accent: #8b7cff;
+      --accent-2: #27d9ff;
+      --shadow: 0 22px 60px rgba(0, 0, 0, .35);
+    }
+
+    body.light {
+      color-scheme: light;
+      --bg: #edf1ff;
+      --bg-glow: #dce5ff;
+      --panel: rgba(255, 255, 255, .88);
+      --panel-border: rgba(85, 103, 180, .2);
+      --text: #171c36;
+      --muted: #5e6684;
+      --accent: #6654e8;
+      --accent-2: #008eae;
+      --shadow: 0 22px 55px rgba(47, 58, 110, .14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "Noto Sans TC", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(112, 91, 255, .2), transparent 32%),
+        radial-gradient(circle at 85% 30%, rgba(39, 217, 255, .13), transparent 30%),
+        linear-gradient(145deg, var(--bg), var(--bg-glow));
+      transition: background .3s, color .3s;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .16;
+      background-image: linear-gradient(rgba(150,160,255,.12) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(150,160,255,.12) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+    }
+
+    .page {
+      width: min(1100px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 28px 0 54px;
+      position: relative;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      font-size: .9rem;
+      color: var(--muted);
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 24px rgba(119, 110, 255, .35);
+    }
+
+    .theme-toggle {
+      border: 1px solid var(--panel-border);
+      border-radius: 999px;
+      padding: 10px 15px;
+      color: var(--text);
+      background: var(--panel);
+      cursor: pointer;
+      font: inherit;
+      transition: transform .2s, border-color .2s;
+    }
+
+    .theme-toggle:hover { transform: translateY(-2px); border-color: var(--accent); }
+
+    header {
+      text-align: center;
+      padding: 76px 0 52px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      color: var(--accent-2);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 6vw, 4.5rem);
+      line-height: 1.15;
+      letter-spacing: 2px;
+      text-shadow: 0 0 34px rgba(139, 124, 255, .28);
+    }
+
+    h1 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      margin: 20px auto 0;
+      max-width: 560px;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 1.02rem;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 1px;
+    }
+
+    .section-heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .game-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 340px;
+      padding: 28px;
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      transition: transform .25s, border-color .25s, box-shadow .25s;
+    }
+
+    .game-card:hover {
+      transform: translateY(-7px);
+      border-color: var(--accent);
+      box-shadow: 0 26px 65px rgba(83, 91, 190, .2);
+    }
+
+    .game-card::after {
+      content: "";
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      right: -70px;
+      top: -80px;
+      background: var(--card-glow);
+      filter: blur(3px);
+      opacity: .18;
+      pointer-events: none;
+    }
+
+    .rps { --card-glow: #9b79ff; }
+    .dice { --card-glow: #20d8ed; }
+
+    .game-icon {
+      display: grid;
+      place-items: center;
+      width: 76px;
+      height: 76px;
+      border-radius: 21px;
+      margin-bottom: 25px;
+      font-size: 2.4rem;
+      background: linear-gradient(145deg, rgba(139,124,255,.24), rgba(39,217,255,.13));
+      border: 1px solid var(--panel-border);
+    }
+
+    .game-type {
+      color: var(--accent-2);
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin-bottom: 9px;
+    }
+
+    .game-card h3 {
+      margin: 0 0 12px;
+      font-size: 1.55rem;
+    }
+
+    .game-card .description {
+      color: var(--muted);
+      line-height: 1.8;
+      margin: 0 0 26px;
+      flex: 1;
+    }
+
+    .play-button {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 13px;
+      color: white;
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: linear-gradient(100deg, var(--accent), #5c9cff);
+      box-shadow: 0 9px 24px rgba(105, 102, 255, .25);
+      transition: filter .2s, transform .2s;
+    }
+
+    .dice .play-button {
+      background: linear-gradient(100deg, #008eae, #26c9d8);
+      box-shadow: 0 9px 24px rgba(20, 190, 210, .2);
+    }
+
+    .play-button:hover { filter: brightness(1.12); transform: translateY(-2px); }
+    .play-button:focus-visible, .theme-toggle:focus-visible {
+      outline: 3px solid var(--accent-2);
+      outline-offset: 3px;
+    }
+
+    footer {
+      margin-top: 54px;
+      padding-top: 22px;
+      border-top: 1px solid var(--panel-border);
+      text-align: center;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    @media (max-width: 700px) {
+      .page { width: min(100% - 28px, 520px); }
+      header { padding: 58px 0 38px; }
+      .game-grid { grid-template-columns: 1fr; }
+      .game-card { min-height: 310px; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <nav class="topbar" aria-label="主選單">
+      <div class="brand">
+        <span class="brand-mark">✦</span>
+        <span>GAME ZONE / 67</span>
+      </div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換深淺色模式">
+        ☀️ 切換淺色
+      </button>
+    </nav>
+
+    <header>
+      <div class="eyebrow">PLAYER ONE · READY?</div>
+      <h1>王偉頡的<span>遊戲基地</span></h1>
+      <p class="subtitle">歡迎來到專屬遊戲大廳！選擇你的挑戰，展現反應、運氣與智慧，準備好就開始遊玩吧。</p>
+    </header>
+
+    <section aria-labelledby="gamesTitle">
+      <div class="section-heading">
+        <h2 id="gamesTitle">▸ 遊戲選擇</h2>
+        <p>SELECT YOUR GAME</p>
+      </div>
+
+      <div class="game-grid">
+        <article class="game-card rps">
+          <div class="game-icon" aria-hidden="true">✊</div>
+          <div class="game-type">BATTLE 01 · STRATEGY</div>
+          <h3>猜拳終極大對決</h3>
+          <p class="description">出拳時刻到了！選擇石頭、剪刀或布，和對手來場刺激的心理攻防戰，看看誰才是真正的猜拳王者。</p>
+          <a class="play-button" href="rps.html">開始遊玩 <span aria-hidden="true">➜</span></a>
+        </article>
+
+        <article class="game-card dice">
+          <div class="game-icon" aria-hidden="true">🎲</div>
+          <div class="game-type">BATTLE 02 · LUCK</div>
+          <h3>擲雙骰子大對決</h3>
+          <p class="description">命運就在骰子落下的瞬間！擲出兩顆骰子，比一比點數總和，挑戰你的好運氣，爭奪勝利。</p>
+          <a class="play-button" href="dice.html">開始遊玩 <span aria-hidden="true">➜</span></a>
+        </article>
+      </div>
+    </section>
+
+    <footer>© 2026 王偉頡的遊戲基地 · HAVE FUN & PLAY FAIR</footer>
+  </main>
+
+  <script>
+    const toggle = document.getElementById("themeToggle");
+
+    toggle.addEventListener("click", () => {
+      const isLight = document.body.classList.toggle("light");
+      toggle.textContent = isLight ? "🌙 切換深色" : "☀️ 切換淺色";
+      document.querySelector('meta[name="theme-color"]').content = isLight ? "#edf1ff" : "#090d1b";
+    });
+  </script>
+</body>
+</html>
