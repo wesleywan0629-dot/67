@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>擲骰子模擬器 (Dice Roller)</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --dice-red: #dc2626;
+            --dice-black: #1e293b;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 540px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            padding: 32px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 1.6rem;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+        label {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        select {
+            padding: 8px 14px;
+            font-size: 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #fff;
+            cursor: pointer;
+        }
+        button {
+            padding: 10px 22px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #fff;
+            background-color: var(--primary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+        button:active {
+            transform: scale(0.97);
+        }
+        .dice-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            min-height: 110px;
+            margin-bottom: 24px;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px dashed #cbd5e1;
+        }
+        .dice {
+            width: 76px;
+            height: 76px;
+            background: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12), inset 0 0 0 2px #e2e8f0;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            padding: 10px;
+            transition: transform 0.3s ease;
+        }
+        .dice.rolling {
+            animation: shake 0.35s ease-in-out;
+        }
+        @keyframes shake {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-12deg) scale(1.08); }
+            50% { transform: rotate(12deg) scale(1.08); }
+            75% { transform: rotate(-6deg) scale(1.04); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+        .pip {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: var(--dice-black);
+            align-self: center;
+            justify-self: center;
+        }
+        .pip.red {
+            background-color: var(--dice-red);
+            width: 18px;
+            height: 18px;
+        }
+        .pip.red-small {
+            background-color: var(--dice-red);
+        }
+        .summary {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            padding: 12px;
+            background: #eff6ff;
+            color: #1e40af;
+            border-radius: 10px;
+        }
+        .history-section {
+            text-align: left;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 18px;
+        }
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .history-header h2 {
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+        .clear-btn {
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            padding: 4px 8px;
+            border: 1px solid #cbd5e1;
+        }
+        .clear-btn:hover {
+            background: #f1f5f9;
+            color: var(--text-main);
+        }
+        .history-list {
+            list-style: none;
+            max-height: 160px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+        }
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 10px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        .badge {
+            background: #e2e8f0;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.82rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎲 擲骰子模擬器</h1>
+        <p class="subtitle">選擇骰子數量並點擊按鈕開始擲骰</p>
+
+        <div class="controls">
+            <label for="diceCount">骰子數量：</label>
+            <select id="diceCount">
+                <option value="1">1 顆</option>
+                <option value="2" selected>2 顆</option>
+                <option value="3">3 顆</option>
+                <option value="4">4 顆</option>
+                <option value="5">5 顆</option>
+                <option value="6">6 顆</option>
+            </select>
+            <button id="rollBtn">擲骰子</button>
+        </div>
+
+        <div class="dice-area" id="diceArea"></div>
+
+        <div class="summary" id="summary">總點數：-</div>
+
+        <div class="history-section">
+            <div class="history-header">
+                <h2>擲骰紀錄</h2>
+                <button class="clear-btn" id="clearBtn">清除紀錄</button>
+            </div>
+            <ul class="history-list" id="historyList"></ul>
+        </div>
+    </div>
+
+    <script>
+        const pipLayouts = {
+            1: [5],
+            2: [1, 9],
+            3: [1, 5, 9],
+            4: [1, 3, 7, 9],
+            5: [1, 3, 5, 7, 9],
+            6: [1, 3, 4, 6, 7, 9]
+        };
+
+        const diceArea = document.getElementById('diceArea');
+        const diceCountSelect = document.getElementById('diceCount');
+        const rollBtn = document.getElementById('rollBtn');
+        const summaryEl = document.getElementById('summary');
+        const historyList = document.getElementById('historyList');
+        const clearBtn = document.getElementById('clearBtn');
+
+        let rollRound = 0;
+
+        function createDiceElement(value) {
+            const dice = document.createElement('div');
+            dice.className = 'dice rolling';
+            const activePips = pipLayouts[value];
+
+            for (let i = 1; i <= 9; i++) {
+                const cell = document.createElement('div');
+                if (activePips.includes(i)) {
+                    cell.className = 'pip';
+                    if (value === 1) cell.classList.add('red');
+                    if (value === 4) cell.classList.add('red-small');
+                }
+                dice.appendChild(cell);
+            }
+            return dice;
+        }
+
+        function rollDice() {
+            const count = parseInt(diceCountSelect.value, 10);
+            diceArea.innerHTML = '';
+            const results = [];
+            let total = 0;
+
+            for (let i = 0; i < count; i++) {
+                const val = Math.floor(Math.random() * 6) + 1;
+                results.push(val);
+                total += val;
+                diceArea.appendChild(createDiceElement(val));
+            }
+
+            summaryEl.textContent = `總點數：${total}`;
+            rollRound++;
+
+            const li = document.createElement('li');
+            li.className = 'history-item';
+            li.innerHTML = `
+                <span>第 ${rollRound} 次：[ ${results.join(', ')} ]</span>
+                <span class="badge">總計 ${total}</span>
+            `;
+            historyList.prepend(li);
+        }
+
+        rollBtn.addEventListener('click', rollDice);
+        clearBtn.addEventListener('click', () => {
+            historyList.innerHTML = '';
+            rollRound = 0;
+        });
+
+        rollDice();
+    </script>
+</body>
+</html>
